@@ -24,8 +24,17 @@ foreign shell32 {
 	SHGetFolderPathW :: proc(hwnd: HWND, csidl: c_int, hToken: HANDLE, dwFlags: DWORD, pszPath: LPWSTR) -> HRESULT ---
 	SHAppBarMessage  :: proc(dwMessage: DWORD, pData: PAPPBARDATA) -> UINT_PTR ---
 
-	Shell_NotifyIconW :: proc(dwMessage: DWORD, lpData: ^NOTIFYICONDATAW) -> BOOL ---
-	SHChangeNotify    :: proc(wEventId: LONG, uFlags: UINT, dwItem1: LPCVOID, dwItem2: LPCVOID) ---
+	Shell_NotifyIconW        :: proc(dwMessage: DWORD, lpData: ^NOTIFYICONDATAW) -> BOOL ---
+	SHChangeNotify           :: proc(wEventId: LONG, uFlags: UINT, dwItem1: LPCVOID, dwItem2: LPCVOID) ---
+	SHChangeNotifyRegister   :: proc(
+		hwnd: HWND, 
+		fSources: c_int, 
+		fEvents: LONG, 
+		wMsg: UINT, 
+		cEntries: c_int, 
+		pshcne: [1]SHChangeNotifyEntry,
+	) -> ULONG ---
+    SHChangeNotifyDeregister :: proc(ulID: ULONG) -> BOOL ---
 
 	SHGetKnownFolderIDList :: proc(rfid: REFKNOWNFOLDERID, dwFlags: /* KNOWN_FOLDER_FLAG */ DWORD, hToken: HANDLE, ppidl: rawptr) -> HRESULT ---
 	SHSetKnownFolderPath   :: proc(rfid: REFKNOWNFOLDERID, dwFlags: /* KNOWN_FOLDER_FLAG */ DWORD, hToken: HANDLE, pszPath: PCWSTR ) -> HRESULT ---
@@ -189,3 +198,35 @@ SHCNF_FLUSH               :: 0x1000
 SHCNF_FLUSHNOWAIT         :: 0x3000
 
 SHCNF_NOTIFYRECURSIVE     :: 0x10000
+
+SHITEMID :: struct #max_field_align(1) {
+	cb:   USHORT,
+	abID: [0]BYTE,
+}
+
+ITEMIDLIST :: struct #max_field_align(1) {
+	mkid: SHITEMID,
+} 	
+
+SHChangeNotifyEntry :: struct {
+	pidl:       ^ITEMIDLIST,
+	fRecursive:  BOOL,
+}
+
+SHQUERYRBINFO :: struct {
+	cbSize:               DWORD,
+	i64Size, i64NumItems: i64,
+}
+
+EmptyRecycleBinFlag :: enum {
+	NoConfirmation = 0,
+	NoProgressUI   = 1,
+	NoSound        = 2,
+}
+EmptyRecycleBinFlags :: bit_set[EmptyRecycleBinFlag; DWORD]
+
+@(default_calling_convention="system")
+foreign shell32 {
+    SHQueryRecycleBinW :: proc(pszRootPath: LPCWSTR, pSHQueryRBInfo: ^SHQUERYRBINFO) -> HRESULT ---
+    SHEmptyRecycleBinW :: proc(hwnd: HWND, pszRootPath: LPCWSTR, dwFlags: EmptyRecycleBinFlags) -> HRESULT ---
+}

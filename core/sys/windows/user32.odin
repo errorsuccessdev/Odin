@@ -1333,3 +1333,8 @@ foreign user32 {
 		lpDialogFunc:     DLGPROC,
 		dwInitParam:      LPARAM) -> INT_PTR ---
 }
+
+// Constants for WM_GETICON and WM_SETICON 
+ICON_SMALL  :: 0
+ICON_BIG    :: 1
+ICON_SMALL2 :: 2
